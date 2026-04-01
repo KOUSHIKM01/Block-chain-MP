@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PyChain — Transactions</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div data-nav-mount></div>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Transactions</h1>
+        <p>Create a signed transaction and push it to the mempool. Mine a block to confirm it.</p>
+      </section>
+
+      <section class="grid">
+        <div class="card" style="grid-column: span 12">
+          <div class="card-header">
+            <h2>Send transaction</h2>
+            <span class="pill">POST /api/transactions</span>
+          </div>
+          <div class="card-body">
+            <div id="notice" class="notice" hidden></div>
+            <form id="txForm" class="form-grid" autocomplete="off">
+              <div class="col-6">
+                <label for="fromAddress">From address</label>
+                <input id="fromAddress" name="fromAddress" placeholder="Sender base58 address…" required />
+              </div>
+              <div class="col-6">
+                <label for="toAddress">To address</label>
+                <input id="toAddress" name="toAddress" placeholder="Recipient base58 address…" required />
+              </div>
+              <div class="col-6">
+                <label for="amount">Amount (BTC)</label>
+                <input id="amount" name="amount" type="number" min="1" step="1" placeholder="1" required />
+              </div>
+              <div class="col-12 row">
+                <button class="btn primary" type="submit">Submit to mempool</button>
+                <a class="btn" href="./mine.html">Mine a block</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: span 12">
+          <div class="card-header">
+            <h2>Mempool</h2>
+            <div class="row">
+              <button id="refreshBtn" class="btn">Refresh</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>TxId</th>
+                </tr>
+              </thead>
+              <tbody id="mempoolTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module">
+      import { apiFetch } from "../js/api.js";
+      import { requireAuth } from "../js/auth.js";
+      import { el, formatHash, showNotice } from "../js/ui.js";
+
+      requireAuth("./login.html");
+
+      const notice = el("notice");
+      const mempoolTbody = el("mempoolTbody");
+
+      function renderMempool(txIds) {
+        mempoolTbody.innerHTML = (txIds || [])
+          .slice()
+          .reverse()
+          .map((id) => `<tr><td class="mono">${formatHash(id)}</td></tr>`)
+          .join("");
+      }
+
+      async function refreshMempool() {
+        try {
+          const res = await apiFetch("/api/mempool");
+          renderMempool(res.data.tx_ids || []);
+        } catch (e) {
+          showNotice(notice, "err", e.message || "Failed to load mempool.");
+        }
+      }
+
+      el("refreshBtn").addEventListener("click", refreshMempool);
+
+      el("txForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const fromAddress = el("fromAddress").value.trim();
+        const toAddress = el("toAddress").value.trim();
+        const amount = Number(el("amount").value);
+
+        try {
+          const res = await apiFetch("/api/transactions", {
+            method: "POST",
+            body: JSON.stringify({ fromAddress, toAddress, amount }),
+          });
+          showNotice(notice, "ok", `Transaction added to mempool: ${res.data.txId}`);
+          await refreshMempool();
+        } catch (e) {
+          showNotice(notice, "err", e.message || "Failed to create transaction.");
+        }
+      });
+
+      refreshMempool();
+    </script>
+  </body>
+</html>
+

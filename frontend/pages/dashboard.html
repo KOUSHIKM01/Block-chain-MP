@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PyChain — Dashboard</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div data-nav-mount></div>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Blockchain Dashboard</h1>
+        <p>Inspect the chain state and recent blocks pulled from the backend API.</p>
+      </section>
+
+      <section class="grid">
+        <div class="card" style="grid-column: span 12">
+          <div class="card-header">
+            <h2>Network</h2>
+            <div class="row">
+              <button id="refreshBtn" class="btn">Refresh</button>
+              <a class="btn primary" href="./mine.html">Mine next block</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kpi">
+              <div class="item">
+                <div class="label">Blocks</div>
+                <div class="value" id="blocksCount">—</div>
+              </div>
+              <div class="item">
+                <div class="label">Latest height</div>
+                <div class="value" id="latestHeight">—</div>
+              </div>
+              <div class="item">
+                <div class="label">Mempool tx</div>
+                <div class="value" id="mempoolCount">—</div>
+              </div>
+            </div>
+            <div class="notice" id="notice" hidden></div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: span 12">
+          <div class="card-header">
+            <h2>Recent blocks</h2>
+            <span class="pill">Showing last 10</span>
+          </div>
+          <div class="card-body">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Height</th>
+                  <th>Hash</th>
+                  <th>Prev</th>
+                  <th>Tx count</th>
+                  <th>Nonce</th>
+                </tr>
+              </thead>
+              <tbody id="blocksTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module">
+      import { apiFetch } from "../js/api.js";
+      import { requireAuth } from "../js/auth.js";
+      import { el, formatHash, showNotice } from "../js/ui.js";
+
+      requireAuth("./login.html");
+
+      const notice = el("notice");
+      const blocksTbody = el("blocksTbody");
+
+      function renderBlocks(blocks) {
+        const recent = blocks.slice(-10).reverse();
+        blocksTbody.innerHTML = recent
+          .map((b) => {
+            const h = b?.Height ?? "—";
+            const bh = b?.BlockHeader?.blockHash ?? "";
+            const prev = b?.BlockHeader?.prevBlockHash ?? "";
+            const txc = b?.Txcount ?? b?.TxCount ?? "—";
+            const nonce = b?.BlockHeader?.nonce ?? "—";
+            return `
+              <tr>
+                <td class="mono">${h}</td>
+                <td class="mono">${formatHash(bh)}</td>
+                <td class="mono">${formatHash(prev)}</td>
+                <td>${txc}</td>
+                <td class="mono">${nonce}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      async function refresh() {
+        try {
+          const chain = await apiFetch("/api/chain");
+          const mempool = await apiFetch("/api/mempool");
+          const blocks = chain.data.blocks || [];
+
+          el("blocksCount").textContent = String(blocks.length);
+          el("latestHeight").textContent = blocks.length ? String(blocks[blocks.length - 1].Height) : "—";
+          el("mempoolCount").textContent = String(mempool.data.count || 0);
+          renderBlocks(blocks);
+          showNotice(notice, "ok", "Synced successfully.");
+        } catch (e) {
+          showNotice(notice, "err", e.message || "Failed to load chain.");
+        }
+      }
+
+      el("refreshBtn").addEventListener("click", refresh);
+      refresh();
+    </script>
+  </body>
+</html>
+

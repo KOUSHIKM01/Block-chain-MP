@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PyChain — About</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div data-nav-mount></div>
+
+    <main class="container">
+      <section class="hero">
+        <h1>About</h1>
+        <p>
+          This project is an educational blockchain implementation in Python (Bitcoin-inspired).
+          The web UI is intentionally lightweight (HTML/CSS/JS) and talks to a small Flask API.
+        </p>
+      </section>
+
+      <section class="grid">
+        <div class="card" style="grid-column: span 12">
+          <div class="card-header">
+            <h2>What’s inside</h2>
+            <span class="pill">Beginner-friendly</span>
+          </div>
+          <div class="card-body">
+            <ul class="muted" style="margin: 0; padding-left: 18px; line-height: 1.8">
+              <li>Blocks + headers + proof-of-work mining (nonce search)</li>
+              <li>Transaction creation, signature verification, and a simple mempool</li>
+              <li>In-memory blockchain list for fast node logic</li>
+              <li>MongoDB as a persistence layer (load on startup, save new blocks)</li>
+              <li>Modern responsive UI: dashboard, mining, and transactions pages</li>
+            </ul>
+            <div style="height: 14px"></div>
+            <div class="notice">
+              <div style="font-weight: 700; margin-bottom: 6px">Architecture</div>
+              <div class="muted" style="line-height: 1.7">
+                <span class="mono">Blockchain</span> is the in-memory source of truth (Python list). All mining, hashing,
+                and validation operate on the in-memory chain for speed. <span class="mono">MongoDB</span> is used only
+                for persistence: on server start we load blocks to reconstruct the list, and when a block is mined we
+                append it to memory and also store it in the database.
+              </div>
+            </div>
+            <div style="height: 14px"></div>
+            <div class="notice">
+              <div style="font-weight: 700; margin-bottom: 6px">How to use</div>
+              <div class="muted" style="line-height: 1.7">
+                Submit a transaction from the <b>Transactions</b> page (it goes to the mempool), then mine a block from
+                the <b>Mine</b> page to confirm it. Use the <b>Dashboard</b> to inspect recent blocks and chain height.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module">
+      import { requireAuth } from "../js/auth.js";
+      requireAuth("./login.html");
+    </script>
+  </body>
+</html>
+

@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: #0d1117;
+    color: #c9d1d9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Background Animated Gradient */
+body::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(88, 166, 255, 0.15), transparent 40%);
+    z-index: -1;
+    animation: rotateGradient 20s linear infinite;
+}
+
+@keyframes rotateGradient {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Style Wallet Page Container */
+.wallet-container {
+    background: rgba(22, 27, 34, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    border-radius: 24px;
+    padding: 3em 4em;
+    width: 100%;
+    max-width: 650px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.wallet-container h1 {
+    color: #ffffff;
+    text-align: center;
+    font-size: 2.2em;
+    font-weight: 700;
+    margin-bottom: 1.5em;
+    background: linear-gradient(135deg, #58a6ff, #bc8cff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2em;
+}
+
+#form label {
+    font-size: 0.95em;
+    font-weight: 500;
+    color: #8b949e;
+    margin-bottom: -0.5em;
+    display: block;
+}
+
+#form input[type="text"], 
+#form input[type="number"] {
+    background: rgba(13, 17, 23, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-radius: 12px;
+    padding: 1.2em;
+    font-size: 1em;
+    width: 100%;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+#form input:focus {
+    border-color: #58a6ff;
+    box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.15);
+}
+
+/* Status Message */
+#form span {
+    display: block;
+    text-align: center;
+    color: #3fb950;
+    font-weight: 500;
+    min-height: 1.5em;
+}
+
+/* Send Button Style */
+#form input[type=submit] {
+    background: linear-gradient(135deg, #238636, #2ea043);
+    color: white;
+    font-weight: 600;
+    font-size: 1.1em;
+    letter-spacing: 0.5px;
+    padding: 1.2em;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1em;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(46, 160, 67, 0.3);
+}
+
+#form input[type=submit]:hover {
+    background: linear-gradient(135deg, #2ea043, #3fb950);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 160, 67, 0.4);
+}
+
+#form input[type=submit]:active {
+    transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .wallet-container {
+        margin: 2em;
+        padding: 2.5em 2em;
+    }
+}

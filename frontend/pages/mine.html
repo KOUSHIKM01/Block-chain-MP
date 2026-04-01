@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PyChain — Mine</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div data-nav-mount></div>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Mine a block</h1>
+        <p>
+          This mines exactly one block via the backend API and appends it to the chain stored in <span class="mono">data/blockchain</span>.
+        </p>
+      </section>
+
+      <section class="grid">
+        <div class="card" style="grid-column: span 12">
+          <div class="card-header">
+            <h2>Proof of Work</h2>
+            <div class="row">
+              <button id="mineBtn" class="btn primary">Mine next block</button>
+              <a class="btn" href="./dashboard.html">Back to dashboard</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="notice" class="notice" hidden></div>
+            <div class="card" style="margin-top: 12px; background: rgba(255,255,255,0.04); box-shadow: none">
+              <div class="card-header">
+                <h2>Result</h2>
+                <span class="pill">Latest mined</span>
+              </div>
+              <div class="card-body">
+                <div class="muted">Height</div>
+                <div class="value mono" id="height">—</div>
+                <div style="height: 10px"></div>
+                <div class="muted">Hash</div>
+                <div class="mono" id="hash">—</div>
+                <div style="height: 10px"></div>
+                <div class="muted">Nonce</div>
+                <div class="mono" id="nonce">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module">
+      import { apiFetch } from "../js/api.js";
+      import { requireAuth } from "../js/auth.js";
+      import { el, showNotice } from "../js/ui.js";
+
+      requireAuth("./login.html");
+
+      const notice = el("notice");
+      const mineBtn = el("mineBtn");
+
+      async function mine() {
+        mineBtn.disabled = true;
+        mineBtn.textContent = "Mining…";
+        try {
+          const res = await apiFetch("/api/mine", { method: "POST" });
+          const mined = res.data.mined;
+          el("height").textContent = mined?.Height ?? "—";
+          el("hash").textContent = mined?.BlockHeader?.blockHash ?? "—";
+          el("nonce").textContent = mined?.BlockHeader?.nonce ?? "—";
+          showNotice(notice, "ok", "Block mined successfully.");
+        } catch (e) {
+          showNotice(notice, "err", e.message || "Mining failed.");
+        } finally {
+          mineBtn.disabled = false;
+          mineBtn.textContent = "Mine next block";
+        }
+      }
+
+      mineBtn.addEventListener("click", mine);
+    </script>
+  </body>
+</html>
+
